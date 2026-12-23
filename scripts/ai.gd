@@ -51,7 +51,7 @@ func _economy(N: Sim.Nation) -> void:
 		if u.o == o and u.k == D.CIT: cits.append(u)
 	if cities.is_empty(): return
 	# citizens
-	var want := int(minf(N.popcap * (0.52 if N.age < 4 else 0.45) * taste.boom, 14 + cities.size() * 12))
+	var want := int(minf(N.popcap * [0.55, 0.5, 0.46, 0.42, 0.4, 0.38][N.age] * taste.boom, 14 + cities.size() * 12))
 	if cits.size() < want and free_slots + 4 > 0:
 		for c in cities:
 			if c.queue.size() < 2 and (free_slots > 0 or cits.size() < 10): _send([Sim.C_TRAIN, c.id, D.CIT, 1])
@@ -67,8 +67,8 @@ func _economy(N: Sim.Nation) -> void:
 		if m.done and m.queue.is_empty() and sim.unit_locked(o, D.CARAVAN) == "" and (cities.size() > 1 or N.uc[D.CARAVAN] < 1): _send([Sim.C_TRAIN, m.id, D.CARAVAN, 1])
 	if mine.has(D.MARKET):
 		for r in [0, 1, 2]:
-			if N.res[r] < 40000 and N.res[D.WEALTH] > 320000: _send([Sim.C_TRADE, r, 1]); break
-			if N.res[r] > 900000 and N.res[D.WEALTH] < 300000: _send([Sim.C_TRADE, r, -1]); break
+			if N.res[r] < 60000 and N.res[D.WEALTH] > 180000 and N.price[r] < 220: _send([Sim.C_TRADE, r, 1]); break
+			if N.res[r] > 450000 and N.res[D.WEALTH] < 400000 and N.price[r] > 45: _send([Sim.C_TRADE, r, -1]); break
 	# scout
 	if (sim.tick / 10 + o) % 9 == 0:
 		for u in sim.units:
@@ -83,6 +83,7 @@ func _pick(cits: Array, x: int, y: int, n: int) -> Array:
 func _far(u: Sim.Unit, x: int, y: int) -> int:
 	return absi(u.x - x) + absi(u.y - y) + (0 if u.ord == Sim.IDLE else 4 * FP) + (12 * FP if u.inb > 0 else 0)
 
+var goal := PackedInt32Array()     # what the Library is saving for
 func _research(N: Sim.Nation, mine: Dictionary) -> void:
 	for b in mine.get(D.LIBRARY, []):
 		if not b.done or b.queue.size() > 0: continue
@@ -94,7 +95,9 @@ func _research(N: Sim.Nation, mine: Dictionary) -> void:
 				if sim.tech_locked(o, k) != "": continue
 				var v: float = N.tech[k] + {"com": 0.1, "civ": 0.15, "mil": 0.2 / taste.war, "sci": 0.3}[k]
 				if v < best: best = v; pick = k
-		if pick != "" and _pay_ok(sim.tech_cost(o, pick)): _send([Sim.C_TECH, b.id, D.TECHS.keys().find(pick)])
+		if pick != "":
+			goal = sim.tech_cost(o, pick)
+			if _pay_ok(goal): _send([Sim.C_TECH, b.id, D.TECHS.keys().find(pick)]); goal = PackedInt32Array()
 	for id in ["food", "timber", "metal", "tax", "attr", "inf", "rng", "cav", "siege"]:
 		if sim.tech_locked(o, id) != "": continue
 		var line: int = {"inf": D.INF, "rng": D.RNG, "cav": D.CAV, "siege": D.SIEGE}.get(id, -1)
@@ -113,13 +116,13 @@ func _build_next(N: Sim.Nation, mine: Dictionary, cits: Array, cities: Array, fr
 		# the poorest income first
 		var opts := []
 		if cnt.call(D.FARM) < nc * 5: opts.append([N.raw[0] * 5 / 8, D.FARM])
-		opts.append([N.raw[1] + 200, D.CAMP]); opts.append([N.raw[2] + 900, D.MINE])
+		opts.append([N.raw[1] + 200, D.CAMP]); opts.append([N.raw[2] + (900 if N.res[2] < 400000 else 6000), D.MINE])
 		opts.sort_custom(func(a, b): return a[0] < b[0])
 		for q in opts: list.append(q[1])
-	if N.tech.mil >= 1 and cnt.call(D.BARRACKS) < 1 + nc / 3: list.append(D.BARRACKS)
+	if N.tech.mil >= 1 and cnt.call(D.BARRACKS) < 1 + nc / 2: list.append(D.BARRACKS)
 	if cnt.call(D.MARKET) < 1: list.append(D.MARKET)
 	if N.age >= 1:
-		if cnt.call(D.UNIV) < nc: list.append(D.UNIV)
+		if cnt.call(D.UNIV) < nc and N.res[4] < 300000: list.append(D.UNIV)
 		if cnt.call(D.STABLE) < 1: list.append(D.STABLE)
 		if cnt.call(D.TEMPLE) < nc: list.append(D.TEMPLE)
 		if cnt.call(D.GRANARY) < nc: list.append(D.GRANARY)
@@ -136,6 +139,9 @@ func _build_next(N: Sim.Nation, mine: Dictionary, cits: Array, cities: Array, fr
 	for t in list:
 		if sim.bld_locked(o, t) != "": continue
 		var c := sim.bld_cost(o, t)
+		if not goal.is_empty() and t != D.CITY and t != D.LIBRARY and free_slots >= 3:
+			for i in 6:
+				if c[i] > 0: c[i] += goal[i] / 2
 		if not _pay_ok(c):
 			if t == D.CITY or t == D.LIBRARY: return # save up
 			continue
@@ -206,14 +212,18 @@ func _war(N: Sim.Nation) -> void:
 		if N.age >= 2:
 			if N.uc[D.SUPPLY] == 0 and army.size() > 8: mix[D.SUPPLY] = 9.0
 			if N.uc[D.GENERAL] == 0 and army.size() > 8: mix[D.GENERAL] = 9.0
-		var saving := sim.tech_locked(o, "age") == "" and intr == null and army.size() > 6 + N.age * 5
+		var saving := not goal.is_empty() and intr == null and army.size() > 4 + N.age * 4 + (3 if N.diff > 1 else 0)
 		for b in sim.blds:
-			if b.o != o or not b.done or b.queue.size() > (1 if N.diff > 1 else 0) or saving: continue
+			if b.o != o or not b.done or b.queue.size() > (1 if N.diff > 1 else 0): continue
 			var best := -1; var bv := 0.0
 			for k in mix:
 				if D.UNITS[k].at != b.t or mix[k] <= 0.0 or sim.unit_locked(o, k) != "": continue
 				var v: float = mix[k] / (N.uc[k] + 1.0)
-				if v > bv and _pay_ok(sim.unit_cost(o, k), 0 if intr else 20): bv = v; best = k
+				var c := sim.unit_cost(o, k)
+				if saving:
+					for i in 6:
+						if c[i] > 0: c[i] += goal[i]
+				if v > bv and _pay_ok(c, 0 if intr else 20): bv = v; best = k
 			if best >= 0: _send([Sim.C_TRAIN, b.id, best, 1])
 	var ids := army.map(func(u): return u.id); var sids := siege.map(func(u): return u.id)
 	if ids.is_empty(): return

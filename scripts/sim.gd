@@ -25,6 +25,7 @@ class Unit:
 	var fx := 0; var fy := 1024; var anim := 0
 	var inb := 0; var idle := 0; var stuck := 0; var aura := 0; var ta := 0; var tb := 0
 	var strike := 0
+	var vyaw := 0.0                  # view only
 	const F := ["id", "o", "k", "x", "y", "px", "py", "hp", "mhp", "cd", "ord", "tgt", "foe", "gx", "gy", "ax", "ay", "hx", "hy", "path", "pi", "wait", "fx", "fy", "anim", "inb", "idle", "stuck", "aura", "ta", "tb", "strike"]
 
 class Bld:
@@ -1067,6 +1068,7 @@ func _hurt_b(b: Bld, dmg: int, by: int) -> void:
 			if by >= 0: nats[by].kills += 1
 
 func _impact(s: Array) -> void:
+	events.append(["boom", s[2], s[3]])
 	var b: Bld = bd.get(s[7])
 	if b and at_war(s[1], b.o): _hurt_b(b, s[4] * D.BONUS[D.SIEGE]["b"] / 100, s[1])
 	for u in _around(s[2], s[3], s[5], war[s[1]]):

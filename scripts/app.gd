@@ -1,1 +1,44 @@
 extends Node
+## Settings and things shared by every screen.
+
+const SAVE := "user://settings.cfg"
+const MATCH_SAVE := "user://match.sav"
+var quality := 1            # 0 low, 1 medium, 2 high
+var sound := 0.8
+var music := 0.5
+var player_name := "Player"
+var nation := 0
+var touch := false
+var hints := true
+var match_cfg := {}         # what the game scene should start
+var resume := false
+
+func _ready() -> void:
+	var c := ConfigFile.new()
+	touch = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	var n := OS.get_environment("USERNAME")
+	if n != "": player_name = n.substr(0, 12)
+	if OS.has_feature("mobile"): quality = 0; player_name = "Commander"
+	if c.load(SAVE) == OK:
+		quality = c.get_value("s", "quality", quality); sound = c.get_value("s", "sound", sound); music = c.get_value("s", "music", music)
+		player_name = c.get_value("s", "name", player_name); nation = c.get_value("s", "nation", nation); hints = c.get_value("s", "hints", true)
+	apply()
+
+func save() -> void:
+	var c := ConfigFile.new()
+	c.set_value("s", "quality", quality); c.set_value("s", "sound", sound); c.set_value("s", "music", music)
+	c.set_value("s", "name", player_name); c.set_value("s", "nation", nation); c.set_value("s", "hints", hints)
+	c.save(SAVE)
+
+func apply() -> void:
+	var vp := get_viewport()
+	vp.scaling_3d_scale = [0.67, 0.85, 1.0][quality]
+	vp.msaa_3d = Viewport.MSAA_2X if quality == 2 else Viewport.MSAA_DISABLED
+	Engine.max_fps = 60 if quality > 0 else 45
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch: touch = true
+
+func toggle_fullscreen() -> void:
+	var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
