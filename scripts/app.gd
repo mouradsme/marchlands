@@ -22,7 +22,7 @@ func _ready() -> void:
 	if c.load(SAVE) == OK:
 		quality = c.get_value("s", "quality", quality); sound = c.get_value("s", "sound", sound); music = c.get_value("s", "music", music)
 		player_name = c.get_value("s", "name", player_name); nation = c.get_value("s", "nation", nation); hints = c.get_value("s", "hints", true)
-	apply()
+	apply(); _demo()
 
 func save() -> void:
 	var c := ConfigFile.new()
@@ -42,3 +42,15 @@ func _input(e: InputEvent) -> void:
 func toggle_fullscreen() -> void:
 	var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+## Start-up check for exported builds: -- demo shot=C:/path/file.png  (starts a match, saves a picture, quits)
+func _demo() -> void:
+	var a := OS.get_cmdline_user_args()
+	if not a.has("demo"): return
+	await get_tree().create_timer(1.0).timeout
+	get_tree().current_scene.solo(); get_tree().current_scene._start()
+	await get_tree().create_timer(12.0).timeout
+	print("demo: sounds %d, tick %d, fps %d" % [Sfx.streams.size(), get_tree().current_scene.sim.tick, Engine.get_frames_per_second()])
+	for q in a:
+		if q.begins_with("shot="): get_viewport().get_texture().get_image().save_png(q.trim_prefix("shot="))
+	get_tree().quit()

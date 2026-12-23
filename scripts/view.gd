@@ -15,7 +15,7 @@ const UNIT_H := {D.CAV: 1.4, D.GENERAL: 1.6, D.SCOUT: 1.35, D.SIEGE: 1.2, D.SUPP
 const BIOME := [
 	["86b552", "74a546", "5d8f3c", "dccb92", "8f8a7e", "a8a295", "f4f6f8", "6f8f86", "1d5f8f", "49b3c4"],
 	["dfc27e", "d3b26c", "bfa25c", "ecd9a3", "b18a5e", "c49b6c", "e3c08f", "9c9a74", "1f6f8a", "58c2b8"],
-	["e9eef2", "dbe4ea", "c5d3dc", "c9c5b4", "8b8f96", "a9aeb5", "ffffff", "6f8792", "1c4f78", "4f9fc0"],
+	["d3dce3", "c4d0d9", "b2c2cd", "c9c5b4", "8b8f96", "a9aeb5", "ffffff", "6f8792", "1c4f78", "4f9fc0"],
 ]
 const TREES := [["s_oak0", "s_oak1", "s_pine0"], ["s_palm0", "s_palm1", "s_palm0"], ["s_snow0", "s_snow1", "s_snow0"]]
 

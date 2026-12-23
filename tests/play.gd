@@ -13,6 +13,12 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	App.touch = a.touch == "1"
+	if a.has("age"): # start everyone late, with all research and plenty of everything
+		for N in g.sim.nats:
+			for t in N.tech: N.tech[t] = mini(Defs.TECHS[t].max, int(a.age))
+			N.res = PackedInt64Array([3000000, 3000000, 3000000, 3000000, 2000000, 500000]); g.sim._refresh(N)
+		for b in g.sim.blds: g.sim._rescale(b)
+		for x in g.ais: x.next_attack = 2600
 	if int(a.ticks): g.fast(int(a.ticks))
 	g.dist = float(a.dist)
 	if a.at == "war":
@@ -31,6 +37,15 @@ func _ready() -> void:
 	if a.has("nohud"): g.hud.visible = false
 	if a.has("only"): # icon: no fog, no borders
 		g.view.set_reveal(true)
+	if a.at == "fight":
+		var best := 0; var at := Vector2.ZERO
+		for u in g.sim.units:
+			if u.foe == 0 and u.ord != Sim.ATTACK: continue
+			var c := 0
+			for q in g.sim.units:
+				if absi(q.x - u.x) + absi(q.y - u.y) < 8000 and q.k != Defs.CIT: c += 1
+			if c > best: best = c; at = Vector2(u.x, u.y) / 1024.0
+		if best: g.look(at.x, at.y)
 	match a.do:
 		"menu": g.hud.open_menu()
 		"dip": g.hud.open_diplomacy()
