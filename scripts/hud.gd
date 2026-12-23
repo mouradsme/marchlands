@@ -57,7 +57,7 @@ class Draw extends Control:
 	func _draw() -> void: fn.call(self)
 
 func _ready() -> void:
-	theme = Ui.theme(); set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
+	theme = Ui.theme(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
 	page = 0
 	top = Draw.new(); top.fn = _draw_top; add_child(top); top.mouse_filter = MOUSE_FILTER_STOP
 	top.gui_input.connect(_top_input)
@@ -86,7 +86,7 @@ func _ready() -> void:
 	hint_box = PanelContainer.new(); add_child(hint_box); hint_box.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: hint_i += 1; _hint())
 	hint_label = Ui.label("", 16); hint_label.custom_minimum_size = Vector2(290, 0); hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; hint_box.add_child(hint_label)
 	if not App.hints or g.sim.tick > 100: hint_i = 99
-	box_c = Draw.new(); box_c.fn = _draw_box; box_c.set_anchors_preset(PRESET_FULL_RECT); box_c.mouse_filter = MOUSE_FILTER_IGNORE; box_c.visible = false; add_child(box_c)
+	box_c = Draw.new(); box_c.fn = _draw_box; box_c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); box_c.mouse_filter = MOUSE_FILTER_IGNORE; box_c.visible = false; add_child(box_c)
 	pause_label = Ui.label("PAUSED", 44, Ui.GOLD, true); pause_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pause_label.visible = false; add_child(pause_label)
 	get_viewport().size_changed.connect(_layout)
 	_layout(); refresh(true); tick()
@@ -499,9 +499,9 @@ func on_event(e: Array) -> void:
 # ---------------------------------------------------------------- windows
 func _open(title: String, w := 560.0) -> VBoxContainer:
 	close_modal()
-	modal = Control.new(); modal.set_anchors_preset(PRESET_FULL_RECT); modal.mouse_filter = MOUSE_FILTER_STOP; add_child(modal)
-	var shade := ColorRect.new(); shade.color = Color(0, 0, 0, .5); shade.set_anchors_preset(PRESET_FULL_RECT); shade.mouse_filter = MOUSE_FILTER_IGNORE; modal.add_child(shade)
-	var cc := CenterContainer.new(); cc.set_anchors_preset(PRESET_FULL_RECT); cc.mouse_filter = MOUSE_FILTER_IGNORE; modal.add_child(cc)
+	modal = Control.new(); modal.set_anchors_and_offsets_preset(PRESET_FULL_RECT); modal.mouse_filter = MOUSE_FILTER_STOP; add_child(modal)
+	var shade := ColorRect.new(); shade.color = Color(0, 0, 0, .5); shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT); shade.mouse_filter = MOUSE_FILTER_IGNORE; modal.add_child(shade)
+	var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(PRESET_FULL_RECT); cc.mouse_filter = MOUSE_FILTER_IGNORE; modal.add_child(cc)
 	var p := PanelContainer.new(); p.custom_minimum_size.x = w; cc.add_child(p)
 	var m := MarginContainer.new(); p.add_child(m)
 	for q in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + q, 12)
@@ -569,7 +569,8 @@ func open_diplomacy() -> void:
 	var th := Ui.hbox(6); th.add_child(Ui.label("Send:", 17))
 	for r in 6:
 		if r == 5 and N().age < 4: continue
-		var b := Ui.button("", func(): trib_res = r; open_diplomacy(), 16, 58); b.icon = Ui.icon(RI[r]); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.disabled = trib_res == r; b.custom_minimum_size.y = 48; b.modulate = Color(1, 1, 1, 1) if trib_res == r else Color(1, 1, 1, .55); th.add_child(b)
+		var b := Ui.button("", func(): trib_res = r; open_diplomacy(), 16, 58); b.icon = Ui.icon(RI[r]); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.custom_minimum_size.y = 48; if trib_res == r: b.add_theme_stylebox_override("normal", Slots.bg("on"))
+		b.modulate = Color(1, 1, 1, 1) if trib_res == r else Color(1, 1, 1, .55); th.add_child(b)
 	th.add_child(Ui.label("  %s (you have %d)" % [D.RES[trib_res], N().res[trib_res] / 1000], 16, Ui.DIM))
 	if s.cfg.mode != 0: v.add_child(th)
 	var n := s.nats.size()

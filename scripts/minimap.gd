@@ -8,7 +8,7 @@ var press := false
 func setup(game: Game) -> void:
 	g = game; clip_contents = true
 	base = TextureRect.new(); base.texture = g.view.minimap_tex; base.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; base.mouse_filter = MOUSE_FILTER_IGNORE
-	base.set_anchors_preset(PRESET_FULL_RECT); base.show_behind_parent = true
+	base.set_anchors_and_offsets_preset(PRESET_FULL_RECT); base.show_behind_parent = true
 	mat = ShaderMaterial.new(); mat.shader = load("res://shaders/minimap.gdshader")
 	mat.set_shader_parameter("borders", g.view.borders_tex); mat.set_shader_parameter("fog_now", g.view.fog_vp[0].get_texture()); mat.set_shader_parameter("fog_seen", g.view.fog_vp[1].get_texture())
 	base.material = mat; add_child(base)

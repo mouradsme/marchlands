@@ -11,8 +11,8 @@ var status_label: Label
 var _screen := ""
 
 func _ready() -> void:
-	theme = Ui.theme(); set_anchors_preset(PRESET_FULL_RECT)
-	var bg := TextureRect.new(); bg.set_anchors_preset(PRESET_FULL_RECT); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	theme = Ui.theme(); set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var bg := TextureRect.new(); bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT); bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if ResourceLoader.exists("res://assets/ui/title.jpg"): bg.texture = load("res://assets/ui/title.jpg")
 	add_child(bg)
 	Net.lobby_changed.connect(_net_lobby); Net.status.connect(_status); Net.start_match.connect(_net_start)
@@ -24,10 +24,10 @@ func _ready() -> void:
 func _clear(name: String) -> void:
 	_screen = name
 	if root: root.queue_free()
-	root = Control.new(); root.set_anchors_preset(PRESET_FULL_RECT); root.mouse_filter = MOUSE_FILTER_IGNORE; add_child(root)
+	root = Control.new(); root.set_anchors_and_offsets_preset(PRESET_FULL_RECT); root.mouse_filter = MOUSE_FILTER_IGNORE; add_child(root)
 
 func _panel(w: float, title := "") -> VBoxContainer:
-	var cc := CenterContainer.new(); cc.set_anchors_preset(PRESET_FULL_RECT); root.add_child(cc)
+	var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(PRESET_FULL_RECT); root.add_child(cc)
 	var p := PanelContainer.new(); p.custom_minimum_size.x = w; cc.add_child(p)
 	var m := MarginContainer.new(); p.add_child(m)
 	for q in ["left", "right", "top", "bottom"]: m.add_theme_constant_override("margin_" + q, 10)
@@ -42,8 +42,8 @@ func _status(s: String, bad := false) -> void:
 func main() -> void:
 	_clear("main"); online = false
 	var ins := 60.0
-	var sh := ColorRect.new(); sh.color = Color(.04, .07, .1, .78); sh.set_anchors_preset(PRESET_LEFT_WIDE); sh.offset_right = 440; root.add_child(sh)
-	var v := Ui.vbox(10); v.set_anchors_preset(PRESET_LEFT_WIDE); v.offset_left = ins; v.offset_right = 400; v.offset_top = 40; v.offset_bottom = -20; root.add_child(v)
+	var sh := ColorRect.new(); sh.color = Color(.04, .07, .1, .78); sh.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE); sh.offset_right = 440; root.add_child(sh)
+	var v := Ui.vbox(10); v.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE); v.offset_left = ins; v.offset_right = 400; v.offset_top = 40; v.offset_bottom = -20; root.add_child(v)
 	v.add_child(Ui.label("Marchlands", 52, Ui.GOLD, true))
 	v.add_child(Ui.label("Raise cities. Push your borders. Rule the age.", 16, Ui.INK))
 	var sp := Control.new(); sp.custom_minimum_size.y = 12; v.add_child(sp)

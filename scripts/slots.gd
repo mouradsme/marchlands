@@ -35,6 +35,8 @@ func at(p: Vector2) -> int:
 		if items[i] != null and rect(i).grow(gap * .5).has_point(p): return i
 	return -1
 
+func _has_point(p: Vector2) -> bool: return at(p) >= 0
+
 func _over(i: int) -> void:
 	if i == over: return
 	over = i; info.emit(items[i] if i >= 0 and i < items.size() else null); queue_redraw()

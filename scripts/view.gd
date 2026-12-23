@@ -55,6 +55,7 @@ var biome := 0
 var _names := PackedStringArray()
 var hover_enemy := 0
 var frac := 0.0
+var clip := Rect2(-99, -99, 999, 999) # only things in here are sent to the GPU
 
 func setup(s: Sim, my_id: int) -> void:
 	sim = s; me = my_id
@@ -387,7 +388,7 @@ func sync() -> void:
 	for g in bg.values(): g.n = 0
 	var cnt := {}
 	for u in sim.units:
-		if u.inb > 0: continue
+		if u.inb > 0 or not clip.has_point(Vector2(u.x, u.y) / FP): continue
 		var nm: String = nat_model[u.o][u.k]
 		cnt[nm] = cnt.get(nm, 0) + 1
 	for nm in cnt: _grow(_group(ug, nm, mats.unit), cnt[nm])
@@ -396,7 +397,7 @@ func sync() -> void:
 	var dm := decals.mm
 	var up := Basis.from_scale(Vector3.ONE * US)
 	for u in sim.units:
-		if u.inb > 0: continue
+		if u.inb > 0 or not clip.has_point(Vector2(u.x, u.y) / FP): continue
 		var g: Group = ug[nat_model[u.o][u.k]]
 		var yaw := atan2(u.fx, u.fy)
 		u.vyaw = lerp_angle(u.vyaw, yaw, 0.55)
@@ -420,6 +421,7 @@ func sync() -> void:
 	# buildings
 	var bn := {}
 	for b in sim.blds:
+		if not clip.has_point(Vector2(b.cx, b.cy)): _names.append(""); continue
 		var nm := bld_model(b); bn[nm] = bn.get(nm, 0) + 1
 		_names.append(nm)
 	var scaf := 0
@@ -430,7 +432,9 @@ func sync() -> void:
 	_grow(decals, dn + sim.blds.size() * 3 + 4)
 	var i := 0
 	for b in sim.blds:
-		var g: Group = bg[_names[i]]; i += 1
+		i += 1
+		if _names[i - 1] == "": continue
+		var g: Group = bg[_names[i - 1]]
 		var p := Vector3(b.cx + b.s * .5, 0, b.cy + b.s * .5)
 		var cut := 99.0
 		if not b.done:

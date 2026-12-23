@@ -158,7 +158,7 @@ func _after() -> void:
 	var ev := sim.events
 	sim.events = []
 	_prune()
-	view.sync()
+	_clip(); view.sync()
 	for e in ev:
 		view.on_event(e); hud.on_event(e)
 		match e[0]:
@@ -190,7 +190,7 @@ func fast(n: int) -> void:
 		for e in sim.events:
 			if e[0] == "placed" or e[0] == "terr" or e[0] == "fall": view.on_event(e)
 		sim.events.clear()
-	_prune(); view.update_borders(); view.sync()
+	_prune(); view.update_borders(); _clip(); view.sync()
 
 # ---------------------------------------------------------------- selection
 func _prune() -> void:
@@ -392,7 +392,14 @@ func stop_place() -> void:
 	if hud: hud.refresh(true)
 
 # ---------------------------------------------------------------- camera
-func look(x: float, z: float) -> void: focus = Vector2(x, z); vel = Vector2.ZERO; _cam()
+func look(x: float, z: float) -> void:
+	focus = Vector2(x, z); vel = Vector2.ZERO; _cam()
+	if phase == 0 or not view.clip.has_point(focus): _clip(); view.sync()
+
+func _clip() -> void:
+	var r := get_viewport().get_visible_rect().size
+	var a := screen_to_ground(Vector2.ZERO); var b := screen_to_ground(Vector2(r.x, 0)); var c := screen_to_ground(Vector2(r.x * .5, r.y))
+	view.clip = Rect2(a.x, a.y, b.x - a.x, c.y - a.y).grow(6.0)
 
 func _cam() -> void:
 	focus = focus.clamp(Vector2(2, 2), Vector2(sim.w - 2, sim.w - 2)); dist = clampf(dist, 11.0, 40.0)

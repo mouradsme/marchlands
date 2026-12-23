@@ -39,6 +39,9 @@ func _ready() -> void:
 		"farm": g.start_place(Defs.FARM)
 		"end": g.hud.end_screen()
 		"info": g.hud.card._over(0)
+	for q in [["sync", g.view.sync], ["borders", g.view.update_borders], ["hud", g.hud.refresh.bind(true)], ["clip", g._clip], ["save", g.sim.save]]:
+		var t := Time.get_ticks_usec(); q[1].call(); prints("frame ms", q[0], (Time.get_ticks_usec() - t) / 1000.0)
+	g.worst_ms = 0
 	var t0 := Time.get_ticks_usec(); var worst := 0.0
 	for i in int(a.wait):
 		var t := Time.get_ticks_usec(); await get_tree().process_frame; worst = maxf(worst, (Time.get_ticks_usec() - t) / 1000.0)
