@@ -7,7 +7,7 @@ const TPS := 10
 const RES := ["Food", "Timber", "Metal", "Wealth", "Knowledge", "Oil"]
 enum {FOOD, TIMBER, METAL, WEALTH, KNOW, OIL}
 const AGES := ["Ancient Age", "Classical Age", "Medieval Age", "Gunpowder Age", "Industrial Age", "Modern Age"]
-const COLORS := [Color("2f7df0"), Color("e0392f"), Color("f2b21d"), Color("2fae57"), Color("9a55e0"), Color("f27a22"), Color("22b8c4"), Color("e866a8")]
+const COLORS := [Color("4a90f2"), Color("e0392f"), Color("f2b21d"), Color("2fae57"), Color("9a55e0"), Color("f27a22"), Color("22b8c4"), Color("e866a8")]
 
 enum {CIT, SCOUT, INF, RNG, CAV, SIEGE, SUPPLY, GENERAL, CARAVAN, U_COUNT}
 enum {CITY, FARM, CAMP, MINE, OILWELL, GRANARY, SAWMILL, SMELTER, MARKET, TEMPLE, LIBRARY, UNIV, BARRACKS, STABLE, WORKSHOP, TOWER, FORT, W0, W1, W2, W3, W4, W5, B_COUNT}

@@ -545,14 +545,18 @@ func open_menu() -> void:
 
 func leave() -> void:
 	if not Net.active and not g.ended:
-		while g.phase != 0: g.paused = false; g._run(.02)
 		g.save_match()
 	Net.leave(); get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 func net_lost(why: String) -> void:
 	if g.ended: return
 	g.ended = true; var v := _open("Connection lost", 460)
-	var l := Ui.label(why, 18); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l); v.add_child(Ui.button("Main menu", leave, 22))
+	var l := Ui.label(why, 18); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
+	v.add_child(Ui.button("Go on against the computer", func():
+		g.ended = false; close_modal(); g.turns.clear()
+		for n in g.sim.nats:
+			if n.id != g.me and n.alive: g.pending.append([n.id, Sim.C_CPU]), 22))
+	v.add_child(Ui.button("Main menu", leave, 22))
 
 func _defeated() -> void:
 	var v := _open("Your nation has fallen", 460)

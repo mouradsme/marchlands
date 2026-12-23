@@ -512,6 +512,24 @@ func unit_locked(o: int, k: int) -> String:
 	if k == D.GENERAL and N.uc[k] >= 1 + N.age / 2: return "You have enough generals"
 	return ""
 
+## Checks the shape of a command that came over the network
+const SHAPE := {C_MOVE: "aiii", C_TARGET: "ai", C_BUILD: "aiii", C_TRAIN: "iui", C_TECH: "it", C_CANCEL: "ii", C_RALLY: "iiii", C_STOP: "a", C_DELETE: "a", C_DIP: "ii", C_TRIBUTE: "iii", C_TRADE: "ii", C_ALARM: "i", C_RESIGN: "", C_EJECT: "i", C_CPU: ""}
+static func valid(c: Array) -> bool:
+	if c.size() < 2 or not c[0] is int or not c[1] is int or not SHAPE.has(c[1]): return false
+	var s: String = SHAPE[c[1]]
+	if c.size() != s.length() + 2: return false
+	for i in s.length():
+		var v = c[i + 2]
+		if s[i] == "a":
+			if not v is Array or v.size() > 400: return false
+			for q in v:
+				if not q is int: return false
+		elif not v is int or absi(v) > 1 << 24: return false
+		elif s[i] == "u" and (v < 0 or v >= D.U_COUNT): return false
+		elif s[i] == "t" and (v < 0 or v >= D.TECHS.size()): return false
+		elif c[1] == C_CANCEL and v < 0: return false
+	return true
+
 # ================================================================ commands
 func apply(c: Array) -> void:
 	var o: int = c[0]

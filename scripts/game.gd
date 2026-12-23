@@ -78,7 +78,8 @@ func _load_match() -> void:
 	sim = Sim.restore(f.get_buffer(f.get_length() - 8)); me = m
 
 func save_match() -> void:
-	if Net.active or sim.over or phase != 0 or spectate: return
+	settle()
+	if Net.active or sim.over or spectate or not sim.nats[me].alive: return
 	var f := FileAccess.open(App.MATCH_SAVE, FileAccess.WRITE)
 	if f: f.store_32(me); f.store_32(D.VERSION); f.store_buffer(sim.save())
 
@@ -110,11 +111,18 @@ func _process(delta: float) -> void:
 	if hover_t <= 0: hover_t = .1; _hover()
 	_long_press()
 	save_t -= delta
-	if save_t <= 0 and phase == 0: save_t = 60; save_match()
 
+## Finish the tick in progress, so the state can be saved
+func settle() -> void:
+	while phase != 0:
+		if phase < PHASES - 1: sim.slice(phase - 1); phase += 1
+		else: acc = 0.0; sim.finish(); phase = 0; _after()
+
+signal ticked
 func _run(delta: float) -> void:
 	if ended and Net.active: return
 	if paused and not Net.active: return
+	if Net.active and Net.is_host and not Net.go: return
 	var sp := speed
 	if Net.active and not Net.is_host:
 		sp = 1.0
@@ -162,6 +170,8 @@ func _after() -> void:
 			"over": ended = true; clear_save()
 	if Net.active and sim.tick % 50 == 0: Net.send_digest(sim.tick, sim.digest())
 	hud.tick()
+	if save_t <= 0: save_t = 60; save_match()
+	ticked.emit()
 
 func _on_state(bytes: PackedByteArray) -> void:
 	var s := Sim.restore(bytes)

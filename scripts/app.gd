@@ -17,7 +17,7 @@ func _ready() -> void:
 	var c := ConfigFile.new()
 	touch = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	var n := OS.get_environment("USERNAME")
-	if n != "": player_name = n.substr(0, 12)
+	if n != "" and n.length() <= 12: player_name = n
 	if OS.has_feature("mobile"): quality = 0; player_name = "Commander"
 	if c.load(SAVE) == OK:
 		quality = c.get_value("s", "quality", quality); sound = c.get_value("s", "sound", sound); music = c.get_value("s", "music", music)

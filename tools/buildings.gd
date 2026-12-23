@@ -150,8 +150,8 @@ static func city(k: Kit, e: int, l: int) -> void:
 			tree(k, Vector3(-.6, 0, 1.4), .75); tree(k, Vector3(.6, 0, 1.4), .75)
 
 static func farm(k: Kit, e: int) -> void:
-	k.box(Vector3(0, -.03, 0), Vector3(2.9, .07, 2.9), C("8a6238"), .99)
-	for i in 6: k.box(Vector3(-1.12 + i * .36, .03, .28), Vector3(.22, .07, 2.0), C("6e4a2a"), .8)
+	k.box(Vector3(0, -.03, 0), Vector3(2.9, .07, 2.9), C("b58a55"), .99)
+	for i in 6: k.box(Vector3(-1.12 + i * .36, .03, .28), Vector3(.22, .07, 2.0), C("99693d"), .8)
 	for i in 6:
 		for j in 9:
 			var x := -1.12 + i * .36; var z := -.62 + j * .23; var h := .26 + k.rng.randf() * .1

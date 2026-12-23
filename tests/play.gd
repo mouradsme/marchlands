@@ -28,6 +28,9 @@ func _ready() -> void:
 		"cit":
 			for u in g.sim.units:
 				if u.o == 0 and u.k == Defs.CIT and u.inb == 0: g.select([u.id]); break
+	if a.has("nohud"): g.hud.visible = false
+	if a.has("only"): # icon: no fog, no borders
+		g.view.set_reveal(true)
 	match a.do:
 		"menu": g.hud.open_menu()
 		"dip": g.hud.open_diplomacy()
