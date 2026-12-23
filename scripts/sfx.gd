@@ -17,6 +17,7 @@ func _ready() -> void:
 		for f in d.get_files():
 			var n := f.trim_suffix(".import").trim_suffix(".remap")
 			if n.ends_with(".wav") or n.ends_with(".ogg"): streams[n.get_basename()] = load("res://assets/audio/" + n)
+	if streams.has("music"): streams.music.loop = true
 	set_music(true)
 
 func play(name: String, vol := 1.0, min_gap := 0.05) -> void:
