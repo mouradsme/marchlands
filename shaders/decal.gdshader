@@ -33,7 +33,7 @@ void fragment() {
 	float r = length(p);
 	vec4 c = tint;
 	if (kind == 0.0) c = vec4(0.02, 0.03, 0.05, 0.42 * smoothstep(1.0, 0.25, r));
-	else if (kind == 1.0 && cyc > 0.5) c = vec4(slot(atan(p.y, p.x) / 6.28318 + 0.5, 3.0), step(0.66, r) * step(r, 0.98) * step(0.01, tint.a));
+	else if (kind == 1.0 && cyc > 0.5 && tint.g >= tint.r) c = vec4(slot(atan(p.y, p.x) / 6.28318 + 0.5, 3.0), step(0.66, r) * step(r, 0.98) * step(0.01, tint.a));
 	else if (kind == 1.0) c.a *= smoothstep(0.62, 0.72, r) * smoothstep(1.0, 0.9, r);
 	else if (kind == 2.0) {
 		float edge = step(abs(p.y), 0.55) * step(abs(p.x), 0.94);
