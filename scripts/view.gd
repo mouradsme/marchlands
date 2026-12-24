@@ -55,6 +55,9 @@ var biome := 0
 var _names := PackedStringArray()
 var hover_enemy := 0
 var frac := 0.0
+var smoke_n := 0
+var cycle: ColorCycle      # color tables of the color-cycling style, null in the normal one
+var cyc_tables := ColorCycle.new()
 var clip := Rect2(-99, -99, 999, 999) # only things in here are sent to the GPU
 
 func setup(s: Sim, my_id: int) -> void:
@@ -77,6 +80,14 @@ func setup(s: Sim, my_id: int) -> void:
 	var B: Array = BIOME[biome]
 	mats.water.set_shader_parameter("deep", _lin(B[8])); mats.water.set_shader_parameter("shallow", _lin(B[9]))
 	mats.fx.set_shader_parameter("pal", [Color("f6efd9"), Color("ffe27a"), Color(.12, .11, .1, 1), Color(.85, .85, .82, .55), Color(.72, .62, .46, .6), Color(1, .62, .18, .95), Color(1, 1, 1, .9), Color(1, .25, .2, .95), Color(.25, .95, .4, .9), Color(.18, .17, .17, .7), Color(1, .9, .3, .9), Color(.5, .8, 1, .9)])
+	var cols := []; var hue := []
+	for i in 8:
+		var c: Color = D.COLORS[s.nats[i].color if i < s.nats.size() else i]
+		cols.append(c); hue.append(Vector3(c.r, c.g, c.b).normalized() if i < s.nats.size() else Vector3.ZERO)
+	mats.terrain.set_shader_parameter("hue", hue)
+	cyc_tables.setup(Color(B[8]), Color(B[9]), Color(B[3]), cols)
+	for n in ["water", "terrain", "decal", "fx"]: mats[n].set_shader_parameter("cyc_tex", cyc_tables.tex)
+	set_cycling(App.cycling)
 	borders_img = Image.create(s.w * 2, s.w * 2, false, Image.FORMAT_RGBA8)
 	borders_tex = ImageTexture.create_from_image(borders_img)
 	mats.terrain.set_shader_parameter("borders", borders_tex)
@@ -89,6 +100,10 @@ func setup(s: Sim, my_id: int) -> void:
 	ghost = MultiMeshInstance3D.new(); ghost.material_override = mats.bld; ghost.visible = false; add_child(ghost)
 	update_borders()
 	sync()
+
+func set_cycling(on: bool) -> void:
+	cycle = cyc_tables if on else null
+	for n in ["water", "terrain", "decal", "fx"]: mats[n].set_shader_parameter("cyc", 1.0 if on else 0.0)
 
 static func _lin(hex: String) -> Vector3:
 	var c := Color(hex).srgb_to_linear(); return Vector3(c.r, c.g, c.b)
@@ -465,6 +480,7 @@ func sync() -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	if cycle: cycle.update(fmod(clock, 6400.0))
 	var c := fmod(clock, 1024.0)
 	mats.fx.set_shader_parameter("now_s", floorf(c)); mats.fx.set_shader_parameter("now_f", c - floorf(c))
 	mats.unit.set_shader_parameter("frac", frac); mats.decal.set_shader_parameter("frac", frac)
@@ -542,11 +558,14 @@ func on_event(e: Array) -> void:
 
 ## Smoke from badly damaged buildings; call a few times a second
 func smoke() -> void:
+	smoke_n += 1
 	for b in sim.blds:
-		if b.done and b.hp * 2 < b.mhp and b.t != D.FARM and (b.id + Engine.get_frames_drawn()) % 3 == 0:
+		if b.done and b.hp * 2 < b.mhp and b.t != D.FARM and (b.id + smoke_n) % 3 == 0:
 			var p := Vector3(b.cx + b.s * (.3 + .4 * randf()), 1.0, b.cy + b.s * (.3 + .4 * randf()))
 			puff(p, .3 + b.s * .08, 1.8, 9, 1.6, Vector3(.5, 0, -.2))
-			if b.hp * 4 < b.mhp: puff(p - Vector3(0, .3, 0), .25, .5, 5, .5)
+			if b.hp * 4 < b.mhp: # cycling flames burn in place for longer, so their colors have time to climb
+				if cycle: puff(p - Vector3(0, .2, 0), .62, 1.8, 5, .1)
+				else: puff(p - Vector3(0, .3, 0), .25, .5, 5, .5)
 
 # ---------------------------------------------------------------- placement preview
 func show_ghost(t: int, cx: int, cy: int, ok: bool) -> void:

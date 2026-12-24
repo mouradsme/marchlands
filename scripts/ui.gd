@@ -79,6 +79,13 @@ static func settings(v: VBoxContainer, back: Callable) -> void:
 			for c in h.get_children():
 				if c is Button: c.disabled = c.text == ["Low", "Medium", "High"][i], 18, 90)
 		b.disabled = App.quality == i; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(b)
+	var st := hbox(); v.add_child(st); var sl := label("Style", 20); sl.custom_minimum_size.x = 130; st.add_child(sl)
+	for i in 2:
+		var b := button(["Modern", "Color cycling"][i], func():
+			App.set_cycling(i == 1)
+			for c in st.get_children():
+				if c is Button: c.disabled = (c.text == "Color cycling") == App.cycling, 18, 90)
+		b.disabled = App.cycling == (i == 1); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; st.add_child(b)
 	for q in [["Sound", "sound"], ["Music", "music"]]:
 		var r := hbox(); v.add_child(r); var t := label(q[0], 20); t.custom_minimum_size.x = 130; r.add_child(t)
 		var s := HSlider.new(); s.min_value = 0; s.max_value = 1; s.step = .05; s.value = App.get(q[1]); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.custom_minimum_size = Vector2(0, 48); s.size_flags_vertical = Control.SIZE_FILL
@@ -105,6 +112,9 @@ The Library holds Military, Civics, Commerce and Science. Enough levels open the
 
 [b][color=#e8c25a]War[/color][/b]
 Heavy infantry beats cavalry, cavalry beats ranged and siege, ranged beats heavy infantry. Siege breaks buildings. When a city is broken, walk infantry in to capture it. Enemy land wears your army down: bring a Supply Wagon.
+
+[b][color=#e8c25a]Picture style[/color][/b]
+Settings offers Modern and Color cycling. Color cycling draws in big pixels with 256 colors; water, borders and fire move only because their colors rotate.
 
 [b][color=#e8c25a]Touch[/color][/b]
 Tap to select, tap again to give an order. Drag to move the map, pinch to zoom. Hold, then drag, to select a group. Double tap a unit to take all of its kind. Hold a button to read about it.

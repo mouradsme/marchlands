@@ -14,6 +14,9 @@ One player hosts, the others pick the match from the list or type the room code.
 - `scripts/game.gd` clock, camera and input. `scripts/view.gd` drawing. `scripts/hud.gd` interface. `scripts/net.gd` lockstep multiplayer.
 - `tools/` builds every model, icon and sound from code: `sh tools/bake.sh [name]`, `tools/icons.tscn`, `python tools/make_audio.py`.
 
+## Color cycling style
+Settings > Style. `scripts/cycle.gd` holds the rotating color tables (water, shore, fire, selection, borders); the shaders paint fixed color numbers when `cyc` is 1. `shaders/palette.gdshader` then reduces the picture to about 360 rows and 256 colors. After changing colors, rebuild the palette with `python tools/make_palette.py shots/a.png shots/b.png ...` from normal-style pictures.
+
 ## Checks
 - `sh tests/m.sh "n=2 seed=3" "n=4 mode=1 verify=1"` computer against computer; logs in `build/m1.log` and so on. `verify=1` also tests saving.
 - `sh tests/net.sh` three players on one PC, with a forced desync and a dropout.

@@ -7,6 +7,7 @@ const PITCH := deg_to_rad(52.0)
 const PHASES := 6
 
 var sim: Sim
+var retro: ColorRect
 var view: View
 var hud: Hud
 var cam: Camera3D
@@ -60,6 +61,10 @@ func _ready() -> void:
 			if N.cpu: ais.append(AI.new(sim, N.id, sim.cfg.seed + sim.tick))
 	cam = Camera3D.new(); cam.fov = 40; cam.near = 1.0; cam.far = 140.0; add_child(cam)
 	view = View.new(); add_child(view); view.setup(sim, me)
+	var low := CanvasLayer.new(); low.layer = 0; add_child(low) # palette step, under the interface
+	retro = ColorRect.new(); retro.mouse_filter = Control.MOUSE_FILTER_IGNORE; retro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var rm := ShaderMaterial.new(); rm.shader = load("res://shaders/palette.gdshader"); rm.set_shader_parameter("lut", load("res://assets/ui/palette_lut.png")); retro.material = rm; low.add_child(retro)
+	App.style_changed.connect(_style); get_window().size_changed.connect(_style); _style()
 	var layer := CanvasLayer.new(); add_child(layer)
 	hud = Hud.new(); hud.g = self; layer.add_child(hud)
 	focus = home(); _cam()
@@ -558,3 +563,8 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and hud:
 		if place_t >= 0: stop_place()
 		elif not hud.close_top(): hud.open_menu()
+
+## Follows the picture style chosen in the settings, also in the middle of a match
+func _style() -> void:
+	retro.visible = App.cycling; view.set_cycling(App.cycling)
+	(retro.material as ShaderMaterial).set_shader_parameter("px", float(App.pixel()))
