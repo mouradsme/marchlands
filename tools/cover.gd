@@ -1,7 +1,7 @@
 extends Node
 ## Store cover (630x500) staged with the game's own models and shaders:
 ##   Godot --path . res://tools/cover.tscn -- "title=Marchlands" out=docs/store/cover.png
-const OUT := Vector2i(630, 500)
+var OUT := Vector2i(630, 500) # size=1280x480 makes the wide README banner
 const SS := 3 # drawn this many times larger, then scaled down
 const BLUE := 0
 const RED := 1
@@ -15,6 +15,7 @@ func _ready() -> void:
 	for q in OS.get_cmdline_user_args():
 		var kv := q.split("=", true, 1)
 		if kv.size() == 2: a[kv[0]] = kv[1]
+	if a.has("size"): OUT = Vector2i(int(a.size.get_slice("x", 0)), int(a.size.get_slice("x", 1)))
 	var vp := SubViewport.new(); vp.size = OUT * SS; vp.msaa_3d = Viewport.MSAA_4X; vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(vp)
 	root = Node3D.new(); vp.add_child(root)
@@ -94,7 +95,7 @@ func _flush() -> void:
 func _title(vp: SubViewport, text: String) -> void:
 	var f := FontVariation.new(); f.base_font = load("res://assets/fonts/Rubik-Variable.ttf"); f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 900}
 	var size := 200 * SS
-	while f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > OUT.x * SS * .9: size -= SS
+	while f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > minf(OUT.x, OUT.y * 1.26) * SS * .9: size -= SS
 	var l := Label.new(); l.text = text; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.size = Vector2(OUT.x * SS, 0); l.position.y = 22 * SS
 	l.add_theme_font_override("font", f); l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", Color("fff3d6")); l.add_theme_color_override("font_outline_color", Color("14202b")); l.add_theme_constant_override("outline_size", 14 * SS)
