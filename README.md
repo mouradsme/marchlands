@@ -29,3 +29,6 @@ Settings > Style. `scripts/cycle.gd` holds the rotating color tables (water, sho
 Raise `VERSION` in `defs.gd` whenever rules change, so old saves and different versions do not mix.
 
 The font is Rubik (SIL Open Font License, `assets/fonts/OFL-Rubik.txt`). All models, icons, sounds and music are original.
+
+## Store cover
+`Godot --path . res://tools/cover.tscn -- "title=Marchlands" out=docs/store/cover.png` renders the 630x500 cover for itch.io. For a new name, change `title`.
